@@ -1,0 +1,201 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans:
+    'Outfit Variable', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-mono:
+    ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --color-ink-950: #0a0c10;
+  --color-ink-900: #10141b;
+  --color-ink-800: #171c25;
+  --color-surface: #12161e;
+  --color-surface-inset: rgb(0 0 0 / 0.3);
+  --radius-card: 1.25rem;
+  --radius-btn: 0.75rem;
+
+  /* Theme-follow palette: dark is the baseline, flipped under
+     `@media (prefers-color-scheme: light)` below. */
+  --pd-body-bg: var(--color-ink-950);
+  --pd-scrollbar: rgb(255 255 255 / 0.18);
+  --pd-body-image:
+    radial-gradient(56rem 40rem at 85% -10%, rgb(52 211 153 / 0.08), transparent 60%),
+    radial-gradient(44rem 36rem at -10% 110%, rgb(45 212 191 / 0.06), transparent 55%);
+  --pd-grid-line: rgb(255 255 255 / 0.025);
+}
+
+/*
+ * Themes: the default is dark; `prefers-color-scheme: light` re-maps the palette
+ * so every zinc / white-alpha / accent utility flips automatically. The only
+ * literal colors left are intentional (QR panel, camera scrim, brand tile).
+ */
+
+html {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  html {
+    color-scheme: light;
+  }
+
+  :root {
+    /* Invert the neutral scale: text steps become dark ink, bg steps light. */
+    --color-zinc-50: #09090b;
+    --color-zinc-100: #18181b;
+    --color-zinc-200: #27272a;
+    --color-zinc-300: #3f3f46;
+    --color-zinc-400: #52525b;
+    --color-zinc-500: #71717a;
+    --color-zinc-600: #a1a1aa;
+    --color-zinc-700: #d4d4d8;
+    --color-zinc-800: #e4e4e7;
+    --color-zinc-900: #f4f4f5;
+    --color-zinc-950: #fafafa;
+    /* white-alpha utilities (cards, hairlines, hovers) become dark-alpha */
+    --color-white: #18181b;
+    /* accent text steps need more weight on light surfaces */
+    --color-emerald-200: #065f46;
+    --color-emerald-300: #047857;
+    --color-rose-300: #be123c;
+    --color-amber-300: #b45309;
+    --color-surface: #ffffff;
+    --color-surface-inset: rgb(9 9 11 / 0.045);
+    --color-ink-950: #eef1f4;
+    --pd-scrollbar: rgb(9 9 11 / 0.15);
+    --pd-body-image:
+      radial-gradient(56rem 40rem at 85% -10%, rgb(16 185 129 / 0.12), transparent 60%),
+      radial-gradient(44rem 36rem at -10% 110%, rgb(20 184 166 / 0.09), transparent 55%);
+    --pd-grid-line: rgb(9 9 11 / 0.03);
+  }
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--pd-body-bg);
+  background-image: var(--pd-body-image);
+  color: var(--color-zinc-100);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Faint blueprint grid behind everything, faded towards the edges. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--pd-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pd-grid-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 75%);
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+::selection {
+  background: rgb(52 211 153 / 0.35);
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+}
+
+:where(button, a, input, label):focus-visible {
+  outline: 2px solid var(--color-emerald-400);
+  outline-offset: 2px;
+  border-radius: var(--radius-btn);
+}
+
+/* --- keyframes --- */
+
+@keyframes pd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pd-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.72);
+  }
+}
+
+@keyframes pd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pd-sheen {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.pd-rise {
+  animation: pd-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.pd-dot {
+  animation: pd-pulse 1.6s ease-in-out infinite;
+}
+
+.pd-spin {
+  animation: pd-spin 0.9s linear infinite;
+}
+
+.pd-sheen {
+  background-image: linear-gradient(
+    100deg,
+    transparent 25%,
+    rgb(255 255 255 / 0.35) 50%,
+    transparent 75%
+  );
+  background-size: 200% 100%;
+  animation: pd-sheen 1.5s linear infinite;
+}
+
+/* Slim scrollbar for the capped transfer/text area. */
+.pd-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--pd-scrollbar) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-rise,
+  .pd-dot,
+  .pd-spin,
+  .pd-sheen {
+    animation: none;
+  }
+
+  button:active:not(:disabled) {
+    transform: none;
+  }
+}
